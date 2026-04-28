@@ -1,0 +1,25 @@
+name: Test Bot
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate bot failure
+        run: |
+          echo "Bot failed intentionally"
+          exit 1
+
+      - name: Report failure to supervisor
+        if: failure()
+        run: |
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.SUPERVISOR_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/omarjerradiabd-dot/bot-supervisor/issues \
+            -d '{
+              "title": "🚨 Bot Failure: test-bot",
+              "body": "The test-bot workflow failed and reported to the supervisor."
+            }'
